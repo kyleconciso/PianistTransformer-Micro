@@ -194,12 +194,20 @@ def main():
         gradient_accumulation_steps=cfg["gradient_accumulation_steps"],
         learning_rate=cfg["learning_rate"],
         fp16=(device == "cuda"),
-        logging_steps=cfg["logging_steps"],
-        save_steps=cfg["save_steps"],
+        logging_steps=cfg.get("logging_steps", 25),
+        save_steps=cfg.get("save_steps", 100),
+        eval_steps=cfg.get("eval_steps", 100),
+        eval_strategy="steps",
+        load_best_model_at_end=True,
+        metric_for_best_model="loss",
+        greater_is_better=False,
+        lr_scheduler_type="cosine",
+        warmup_ratio=0.05,
         save_total_limit=3,
         report_to="none"
     )
 
+    from transformers import EarlyStoppingCallback
     trainer = DistillationTrainer(
         teacher_model=teacher,
         temperature=cfg["temperature"],
@@ -209,7 +217,8 @@ def main():
         args=training_args,
         train_dataset=split_ds["train"],
         eval_dataset=split_ds["test"],
-        data_collator=collator
+        data_collator=collator,
+        callbacks=[EarlyStoppingCallback(early_stopping_patience=cfg.get("patience", 15))]
     )
 
     print("Starting Knowledge Distillation Training...")

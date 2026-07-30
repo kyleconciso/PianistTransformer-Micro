@@ -1,6 +1,6 @@
 # PianistTransformer-Micro (6M)
 
-Distilled 6M parameter version of [yhj137/PianistTransformer](https://github.com/yhj137/PianistTransformer).
+> A lightweight, distilled variant of [Pianist Transformer](https://github.com/yhj137/PianistTransformer) by yhj137 et al.
 
 The main 135M model was pretty slow to render on my GTX 1050 and laptop CPU. This repo shrinks it down to 6M parameters (2 encoder layers, 1 decoder layer) using Knowledge Distillation so it's lighter and faster to run.
 
@@ -28,4 +28,5 @@ PYTHONPATH=. python src/gui/ui.py
 
 ## Credits & License
 
-Base model & original repo by [yhj137/PianistTransformer](https://github.com/yhj137/PianistTransformer). Released under Apache 2.0.
+- Based on [yhj137/PianistTransformer](https://github.com/yhj137/PianistTransformer) (*"Pianist Transformer: Towards Expressive Piano Performance Rendering via Scalable Self-Supervised Pre-training"*).
+- Released under the **Apache License 2.0**.

@@ -732,7 +732,8 @@ class AIPianistWindow(QWidget):
             dtype = torch.float16 if self.device == "cuda" else torch.float32
             self.model = PianoT5Gemma.from_pretrained(
                 "models/sft/",
-                torch_dtype=dtype
+                torch_dtype=dtype,
+                attn_implementation="sdpa"
             )
             self.model.to(self.device)
             print("Model loaded successfully.")

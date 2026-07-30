@@ -1,0 +1,26 @@
+{
+    "teacher_model": "yhj137/pianist-transformer-rendering",
+    "student_config": {
+        "encoder_layers_num": 2,
+        "decoder_layers_num": 1,
+        "hidden_size": 192,
+        "intermediate_size": 768,
+        "num_attention_heads": 4,
+        "num_key_value_heads": 2,
+        "head_dim": 48
+    },
+    "data_paths": [
+        "data/processed/sft/sft.jsonl"
+    ],
+    "output_dir": "./models/micro_distilled/",
+    "temperature": 2.0,
+    "alpha_kd": 0.7,
+    "alpha_ce": 0.3,
+    "per_device_train_batch_size": 16,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 5e-4,
+    "num_train_epochs": 5,
+    "logging_steps": 10,
+    "save_steps": 200,
+    "fp16": true
+}

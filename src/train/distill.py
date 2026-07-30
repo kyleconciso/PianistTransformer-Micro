@@ -136,9 +136,15 @@ def main():
     print(f"Using device for distillation: {device}")
 
     # 1. Load Teacher Model
-    print(f"Loading Teacher Model from {cfg['teacher_model']}...")
+    teacher_path = cfg["teacher_model"]
+    if os.path.exists("models/sft"):
+        teacher_path = os.path.abspath("models/sft")
+    elif os.path.exists(teacher_path):
+        teacher_path = os.path.abspath(teacher_path)
+
+    print(f"Loading Teacher Model from {teacher_path}...")
     teacher = PianoT5Gemma.from_pretrained(
-        cfg["teacher_model"],
+        teacher_path,
         torch_dtype=dtype
     )
     teacher.to(device)
@@ -179,8 +185,9 @@ def main():
     split_ds = dataset.train_test_split(test_size=0.05, seed=42)
     collator = DistillationSFTDataCollator(student_config)
 
+    output_dir = os.path.abspath(cfg["output_dir"])
     training_args = TrainingArguments(
-        output_dir=cfg["output_dir"],
+        output_dir=output_dir,
         overwrite_output_dir=True,
         num_train_epochs=cfg["num_train_epochs"],
         per_device_train_batch_size=cfg["per_device_train_batch_size"],
@@ -207,8 +214,12 @@ def main():
 
     print("Starting Knowledge Distillation Training...")
     trainer.train()
-    trainer.save_model(os.path.join(cfg["output_dir"], "final_student"))
-    print(f"Distilled Nano Model saved to {cfg['output_dir']}/final_student")
+    
+    save_path = os.path.abspath(os.path.join(cfg["output_dir"], "final_student"))
+    os.makedirs(save_path, exist_ok=True)
+    student.config.save_pretrained(save_path)
+    trainer.save_model(save_path)
+    print(f"Distilled Nano Model saved to {save_path}")
 
 if __name__ == "__main__":
     main()
